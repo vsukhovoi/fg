@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.systemGestureExclusion
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,6 +26,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.input.pointer.changedToDownIgnoreConsumed
 import androidx.compose.ui.input.pointer.changedToUpIgnoreConsumed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -102,7 +104,14 @@ fun GameScreen(vm: GameViewModel, onSettings: () -> Unit) {
         }
 
         Box(
-            Modifier.fillMaxSize().pointerInput(Unit) {
+            Modifier
+                .fillMaxSize()
+                // Dragging a piece from a side slot must not count as the system Back gesture.
+                .systemGestureExclusion {
+                    val tray = currentLayout
+                    Rect(0f, tray.trayTop, currentWidth, tray.trayTop + tray.trayHeight)
+                }
+                .pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {
                         for (change in awaitPointerEvent().changes) {
