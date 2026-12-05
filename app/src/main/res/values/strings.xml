@@ -5,4 +5,17 @@
     <string name="combo">Комбо ×%1$d</string>
     <string name="settings">Налаштування</string>
     <string name="board_description">Ігрове поле та фігури</string>
+    <string name="sound">Звук</string>
+    <string name="vibration">Вібрація</string>
+    <string name="new_game">Нова гра</string>
+    <string name="done">Готово</string>
+    <string name="confirm_new_game">Почати нову гру?</string>
+    <string name="confirm_new_game_text">Поточна партія буде втрачена. Рекорд залишиться.</string>
+    <string name="start">Почати</string>
+    <string name="cancel">Скасувати</string>
+    <string name="game_over">Кінець гри</string>
+    <string name="new_record">Новий рекорд!</string>
+    <string name="score">Рахунок: %1$d</string>
+    <string name="record">Рекорд: %1$d</string>
+    <string name="again">Ще раз</string>
 </resources>

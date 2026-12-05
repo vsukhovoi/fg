@@ -26,6 +26,12 @@ object Game {
     fun newGame(best: Int, random: Random): GameState =
         GameState(Board(), deal(Board(), random), score = 0, best = best, combo = 0)
 
+    /** The saved game, or a new one if the save is missing or damaged. `best` survives either way. */
+    fun restore(save: String?, best: Int, random: Random): GameState {
+        val state = save?.let(SaveCodec::decode) ?: return newGame(best, random)
+        return state.copy(best = maxOf(state.best, best))
+    }
+
     /** Three random pieces, at least one of which fits the board. */
     fun deal(board: Board, random: Random): List<Piece> {
         val pieces = MutableList(TRAY_SIZE) { randomPiece(ShapeKind.entries, random) }
