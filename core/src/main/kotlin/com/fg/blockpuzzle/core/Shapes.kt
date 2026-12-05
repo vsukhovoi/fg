@@ -24,22 +24,20 @@ enum class ShapeKind(mask: String) {
 
     /** Distinct 90-degree rotations of the mask, cells normalised to start at (0, 0). */
     val orientations: List<List<Cell>> = rotations(parse(mask))
+}
 
-    private companion object {
-        val order = compareBy<Cell>({ it.row }, { it.col })
+private val cellOrder = compareBy<Cell>({ it.row }, { it.col })
 
-        fun parse(mask: String): List<Cell> = mask.split("/").flatMapIndexed { row, line ->
-            line.indices.filter { line[it] == '#' }.map { Cell(row, it) }
-        }
+private fun parse(mask: String): List<Cell> = mask.split("/").flatMapIndexed { row, line ->
+    line.indices.filter { line[it] == '#' }.map { Cell(row, it) }
+}
 
-        fun rotations(base: List<Cell>): List<List<Cell>> =
-            generateSequence(base.sortedWith(order)) { rotate(it) }.take(4).distinct().toList()
+private fun rotations(base: List<Cell>): List<List<Cell>> =
+    generateSequence(base.sortedWith(cellOrder)) { rotate(it) }.take(4).distinct().toList()
 
-        fun rotate(cells: List<Cell>): List<Cell> {
-            val maxRow = cells.maxOf { it.row }
-            return cells.map { Cell(it.col, maxRow - it.row) }.sortedWith(order)
-        }
-    }
+private fun rotate(cells: List<Cell>): List<Cell> {
+    val maxRow = cells.maxOf { it.row }
+    return cells.map { Cell(it.col, maxRow - it.row) }.sortedWith(cellOrder)
 }
 
 data class Piece(val kind: ShapeKind, val orientation: Int) {
