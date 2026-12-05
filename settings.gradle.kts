@@ -13,3 +13,4 @@ dependencyResolutionManagement {
 }
 rootProject.name = "BlockPuzzle"
 include(":core")
+include(":app")
