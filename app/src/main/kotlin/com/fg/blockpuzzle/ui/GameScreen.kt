@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -47,6 +49,7 @@ import com.fg.blockpuzzle.core.Layout
 import com.fg.blockpuzzle.core.Piece
 import com.fg.blockpuzzle.core.Point
 import kotlin.math.roundToInt
+import kotlinx.coroutines.launch
 
 private data class Drag(val slot: Int, val finger: Offset)
 
@@ -83,6 +86,20 @@ fun GameScreen(vm: GameViewModel, onSettings: () -> Unit) {
             drag = null
         }
         LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { cancelDrag() }
+
+        val bursts = remember { mutableStateListOf<Burst>() }
+        LaunchedEffect(vm) {
+            vm.lastMove.collect { result ->
+                if (result.cleared.isEmpty()) return@collect
+                // Animates alongside the game: the next move is not blocked.
+                launch {
+                    val burst = Burst(result)
+                    bursts.add(burst)
+                    burst.run()
+                    bursts.remove(burst)
+                }
+            }
+        }
 
         Box(
             Modifier.fillMaxSize().pointerInput(Unit) {
@@ -127,6 +144,7 @@ fun GameScreen(vm: GameViewModel, onSettings: () -> Unit) {
                 val ghost = aim?.target?.let { aim.piece to it }
                 val highlight = ghost?.let { (piece, origin) -> state.board.place(piece, origin).fullLines() }
                 drawBoard(state.board, layout, ghost, highlight)
+                bursts.forEach { with(it) { draw(layout) } }
                 drawTray(state.tray, layout, drag?.slot)
                 if (aim != null) drawPiece(aim.piece, aim.topLeft, layout.cell)
             }

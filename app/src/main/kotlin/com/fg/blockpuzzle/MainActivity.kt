@@ -9,6 +9,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -21,9 +22,11 @@ import com.fg.blockpuzzle.ui.GameScreen
 
 class MainActivity : ComponentActivity() {
     private val vm: GameViewModel by viewModels()
+    private lateinit var feedback: Feedback
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        feedback = Feedback(this)
         val bars = SystemBarStyle.dark(Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = bars, navigationBarStyle = bars)
         setContent {
@@ -33,6 +36,10 @@ class MainActivity : ComponentActivity() {
                 val ready by vm.ready.collectAsStateWithLifecycle()
                 val settings by vm.settings.collectAsStateWithLifecycle()
 
+                LaunchedEffect(vm) {
+                    vm.lastMove.collect { feedback.play(it, vm.settings.value) }
+                }
+
                 GameScreen(vm, onSettings = { showSettings = true })
                 if (ready && Game.isOver(state)) {
                     GameOverDialog(state, onAgain = vm::restart)
@@ -41,5 +48,10 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    override fun onDestroy() {
+        feedback.release()
+        super.onDestroy()
     }
 }
