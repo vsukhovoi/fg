@@ -83,4 +83,16 @@ class GameTest {
         assertTrue(Game.isOver(state(board = nearlyFull(), tray = listOf(null, o3, null))))
         assertFalse(Game.isOver(state(board = nearlyFull(), tray = listOf(null, o3, dot))))
     }
+
+    @Test fun `rotate cycles orientations and keeps other slots`() {
+        val l = Piece(ShapeKind.L, 0)
+        val s = state(tray = listOf(dot, l, null))
+        assertEquals(Piece(ShapeKind.L, 1), Game.rotate(s, 1)!!.tray[1])
+        assertEquals(dot, Game.rotate(s, 1)!!.tray[0])
+        var t = s
+        repeat(4) { t = Game.rotate(t, 1)!! }
+        assertEquals(l, t.tray[1])
+        assertEquals(dot, Game.rotate(s, 0)!!.tray[0])
+        assertNull(Game.rotate(s, 2))
+    }
 }

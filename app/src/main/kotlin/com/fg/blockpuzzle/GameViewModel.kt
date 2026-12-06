@@ -45,6 +45,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         _lastMove.tryEmit(result)
     }
 
+    fun rotate(slot: Int) {
+        if (!_ready.value) return
+        update(Game.rotate(_state.value, slot) ?: return)
+    }
+
     fun restart() {
         if (!_ready.value) return
         update(Game.newGame(_state.value.best, random))

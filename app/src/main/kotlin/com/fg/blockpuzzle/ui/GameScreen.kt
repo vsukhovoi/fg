@@ -53,7 +53,7 @@ import com.fg.blockpuzzle.core.Point
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
-private data class Drag(val slot: Int, val finger: Offset)
+private data class Drag(val slot: Int, val finger: Offset, val start: Offset = finger)
 
 /** Where the dragged piece is drawn and, if the magnet caught, where it would land. */
 private data class Aim(val piece: Piece, val topLeft: Offset, val target: Cell?)
@@ -128,8 +128,13 @@ fun GameScreen(vm: GameViewModel, onSettings: () -> Unit) {
                                     // A consumed "up" is a gesture the system cancelled.
                                     val cancelled = change.isConsumed
                                     val slot = controller.finish(id) ?: continue
+                                    val start = drag?.start ?: change.position
                                     drag = null
-                                    if (!cancelled) {
+                                    if (cancelled) continue
+                                    if ((change.position - start).getDistance() <= viewConfiguration.touchSlop) {
+                                        // A tap on a piece turns it instead of placing it.
+                                        vm.rotate(slot)
+                                    } else {
                                         aim(vm.state.value, Drag(slot, change.position), currentLayout, currentWidth)
                                             ?.target?.let { vm.place(slot, it) }
                                     }

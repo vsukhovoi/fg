@@ -74,6 +74,13 @@ object Game {
         )
     }
 
+    /** Turns the piece in `slot` a quarter turn; null when the slot is empty. */
+    fun rotate(state: GameState, slot: Int): GameState? {
+        val piece = state.tray.getOrNull(slot) ?: return null
+        val turned = piece.copy(orientation = (piece.orientation + 1) % piece.kind.orientations.size)
+        return state.copy(tray = state.tray.mapIndexed { i, p -> if (i == slot) turned else p })
+    }
+
     fun isOver(state: GameState): Boolean = state.tray.filterNotNull().none(state.board::fitsAnywhere)
 
     fun linePoints(lines: Int, combo: Int): Int = 10 * lines * (lines + 1) / 2 * combo
